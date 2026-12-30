@@ -1,0 +1,51 @@
+# BibleVerse — Docker build context exclusions.
+#
+# SECURITY: .env holds admin credentials and other secrets — it
+# must NEVER enter the build context or be baked into image layers
+# (`COPY . /app/` would otherwise copy it in).  docker compose still reads
+# .env from the host at run time and injects it via `env_file:`, so runtime
+# configuration keeps working.
+
+# Secrets / env files
+.env
+.env.*
+*.env
+!*.env.example
+
+# VCS & CI
+.git
+.github
+
+# Tests & QA artefacts (not needed in the runtime image)
+tests/
+screenshots/
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Python build/cache noise
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Local runtime data
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data_dir/
+bibleverse_data/
+*.log
+logs/
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

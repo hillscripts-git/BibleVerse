@@ -1,0 +1,26 @@
+# BibleVerse — Walk with the Word (Flet)
+# v1.6.14 builds against Flet 1.2.2 (verified: full test suite + visual
+# walkthrough pass on 1.2.2; 1.1.x stays supported by the same code paths).
+flet>=1.2.2
+qrcode>=7.4
+zxing-cpp>=2.2  # v1.2.9 UPI QR scanner — decodes QR codes from picked images / appeal photos
+Pillow>=10.0  # verse wallpaper PNG export + fundraiser photo banner re-encode (v1.2.9)
+prometheus-client>=0.20  # /metrics endpoint (audit §4.6)
+# Optional .env syntax support — the built-in parser in appconfig.py already
+# loads .env without any dependency; python-dotenv is used instead when
+# present (fuller quoting/escape handling):
+# python-dotenv>=1.0
+# Optional crash reporting — install only when BIBLEVERSE_SENTRY_DSN is set:
+# sentry-sdk>=2.0
+# optional: offline text-to-speech for the desktop audio Bible (Listen button).
+# Install it only on desktop builds; on Android the Listen button is hidden.
+# pyttsx3>=2.90
+# v1.4.0 (readiness review R-07): pytest moved out of the runtime pins —
+# install it (and the rest of the tooling) via `pip install -e .[dev]` or
+# `pip install pytest`; the production image stops shipping the test suite.
+# requirements.lock (committed next to this file) pins the exact tree the
+# Dockerfile installs — regenerate it whenever this file changes.
+# Dev-only — not required at runtime:
+# pytest>=8.0      # test suite (tests/)
+# bandit>=1.7      # security scan (CI)
+# pip-audit>=2.7   # dependency CVE scan (CI)

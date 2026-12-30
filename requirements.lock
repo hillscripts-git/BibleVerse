@@ -1,0 +1,44 @@
+# BibleVerse — locked dependency tree (regenerated for Flet 1.2.2).
+# Generated from requirements.txt with `pip-compile requirements.txt -o requirements.lock`.
+# The Dockerfile installs FROM THIS FILE so every deploy resolves the identical
+# tree; CI fails when requirements.txt and this lock disagree (scripts/check_lock.py).
+# Regenerate after ANY change to requirements.txt:
+#   pip install pip-tools && pip-compile requirements.txt -o requirements.lock
+
+anyio==4.16.0
+    # via httpx
+certifi==2026.11.20
+    # via
+    #   httpcore
+    #   httpx
+flet==1.2.2
+    # via -r requirements.txt
+h11==0.16.0
+    # via httpcore
+httpcore==1.0.9
+    # via httpx
+httpx==0.29.0
+    # via flet
+idna==3.22
+    # via
+    #   anyio
+    #   httpx
+msgpack==1.2.4
+    # via flet
+oauthlib==4.0.1
+    # via flet
+pillow==13.0.0
+    # via -r requirements.txt
+prometheus-client==0.27.0
+    # via -r requirements.txt
+    # via -r requirements.txt
+qrcode==8.3.1
+    # via -r requirements.txt
+repath==0.9.0
+    # via flet
+six==1.17.0
+    # via repath
+typing-extensions==4.16.0
+    # via anyio
+zxing-cpp==3.2.3
+    # via -r requirements.txt

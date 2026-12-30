@@ -1,0 +1,97 @@
+[project]
+name = "bibleverse-bible-app"
+version = "1.6.18"
+description = "BibleVerse — Walk with the Word. A premium Bible reading companion built with Flet."
+readme = "README.md"
+requires-python = ">=3.10"
+# NOTE (Android conversion): only PURE-Python packages may live here.
+# `flet build apk` bundles [project.dependencies] into the Android app as-is;
+# binary wheels without an Android build (Pillow) would fail the build.  It
+# is declared per desktop platform below, and remains in requirements.txt
+# for server / source installs.  The app degrades gracefully without it
+# (wallpaper PNG export is a desktop feature; Android always uses the local
+# SQLite store).
+dependencies = [
+  "flet>=1.2.2",
+  "qrcode>=7.4",
+  "pypng>=0.0.16",
+  "prometheus-client>=0.20",
+]
+
+[project.optional-dependencies]
+sentry = ["sentry-sdk>=2.0"]
+dev = ["pytest>=8.0", "bandit>=1.7", "pip-audit>=2.7"]
+
+[project.scripts]
+bibleverse = "main:main"
+
+[tool.flet]
+org = "app.bibleverse"
+product = "BibleVerse"
+company = "BibleVerse"
+# Explicit Android applicationId (derived ones from org+name with underscores
+# are not accepted by some Play Console validations).
+bundle_id = "app.bibleverse.bibleverse"
+
+# Trim non-runtime directories from the packaged app bundle (applies to every
+# flet build target; running from source — desktop, web or the Docker server
+# deployment — is unaffected).
+[tool.flet.app]
+exclude = [
+  "tests",
+  "docs",
+  "server",
+  "scripts",
+  "deploy",
+  "resources",
+  ".github",
+  ".dockerignore",
+  "Dockerfile",
+  "docker-compose.yml",
+]
+
+[tool.flet.splash]
+android = true
+ios = true
+web = true
+
+# Desktop-only binary dependencies (have no Android wheels).
+[tool.flet.macos]
+dependencies = ["Pillow>=10.0"]
+
+[tool.flet.windows]
+dependencies = ["Pillow>=10.0"]
+
+[tool.flet.linux]
+dependencies = ["Pillow>=10.0"]
+
+# --------------------------------------------------------------- Android ---
+[tool.flet.android]
+# Build a separate APK per ABI for much smaller side-loadable installs
+# (arm64-v8a covers every modern phone).  Set to false for one universal APK.
+split_per_abi = true
+
+# HTTPS-only for credential-bearing endpoints (sync sign-in, AI proxy,
+# translation downloads).  This is the commercial-grade default; if you MUST
+# point at a plain-HTTP LAN server for development, set
+# BIBLEVERSE_ALLOW_INSECURE=1 in the environment instead of re-enabling
+# cleartext for the whole app.
+[tool.flet.android.manifest_application]
+usesCleartextTraffic = "false"
+
+[tool.flet.android.permission]
+"android.permission.INTERNET" = true
+
+[tool.flet.android.signing]
+# Release signing (needed for Google Play).  Do NOT put passwords in this
+# file — pass them via environment variables, e.g. in CI:
+#   FLET_ANDROID_SIGNING_KEY_STORE=/path/upload-keystore.jks
+#   FLET_ANDROID_SIGNING_KEY_ALIAS=upload
+#   FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD=***
+#   FLET_ANDROID_SIGNING_KEY_PASSWORD=***
+# key_store = "~/upload-keystore.jks"
+# key_alias = "upload"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

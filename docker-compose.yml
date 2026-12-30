@@ -1,0 +1,38 @@
+# BibleVerse — local dev / single-node production.
+#
+# All configuration lives in the git-ignored `.env` file next to this
+# file (see .env.example).  Compose reads `.env` automatically for ${...}
+# substitution, and the app container receives it via `env_file`.
+#
+# The app stores everything in local SQLite files inside the /data volume —
+# no database server container is needed.
+#
+# Usage:
+#   cp .env.example .env   # first time — then edit in your real secrets
+#   docker compose up -d
+#   docker compose exec bibleverse python main.py --migrate
+#
+# The app is on http://localhost:8550 (HTTP — put nginx/Caddy in front for TLS).
+# /healthz and /metrics are on http://localhost:8551.
+
+services:
+  bibleverse:
+    build: .
+    # Every BIBLEVERSE_* setting from .env is injected here.
+    env_file:
+      - .env
+    environment:
+      BIBLEVERSE_LOG_JSON: "1"
+      BIBLEVERSE_LOG_LEVEL: ${BIBLEVERSE_LOG_LEVEL:-INFO}
+    ports:
+      - "8550:8550"            # Flet web (HTTP — terminate TLS at nginx/Caddy)
+      - "127.0.0.1:8551:8551"  # /healthz + /metrics sidecar — loopback only;
+                               # unauthenticated Prometheus must never be
+                               # reachable off-host (audit §4.10). Scrape it
+                               # from the host or through an authenticated proxy.
+    volumes:
+      - bibleverse-data:/data
+    restart: unless-stopped
+
+volumes:
+  bibleverse-data:
